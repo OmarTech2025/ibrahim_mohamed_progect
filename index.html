@@ -1,0 +1,500 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Lazarus | AI ICU Predictive Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #08111f;
+            color: white;
+            line-height: 1.8;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: #0f172a;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        nav h2 {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #3b82f6;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #08111f, #0f2d54);
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+
+        .hero h2 {
+            font-size: 1.6rem;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: #94a3b8;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #3b82f6;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            background: #3b82f6;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            margin-top: 30px;
+            font-weight: 600;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        section {
+            padding: 100px 10%;
+            border-bottom: 1px solid #111e33;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: #3b82f6;
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        .about-text {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .card {
+            background: #14243c;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #1e293b;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+        }
+
+        .card h3 {
+            color: #3b82f6;
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* تنسيق شاشة المراقبة اللحظية */
+        .icu-container {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #1e293b;
+            margin-top: 40px;
+        }
+
+        .patient-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #14243c;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #10b981;
+            transition: all 0.5s ease;
+        }
+
+        .vitals-display {
+            display: flex;
+            gap: 20px;
+        }
+
+        .vital-box {
+            background: #1e293b;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .vital-box span {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .vital-box strong {
+            font-size: 1.2rem;
+            color: #3b82f6;
+        }
+
+        .risk-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-stable { border-left-color: #10b981; }
+        .status-warning { border-left-color: #f59e0b; }
+        .status-critical { border-left-color: #ef4444; }
+
+        .badge-stable { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .badge-warning { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .badge-critical { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+        .chart-container {
+            width: 100%;
+            height: 200px;
+            margin-top: 15px;
+        }
+
+        .workflow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 50px;
+        }
+
+        .step {
+            background: #14243c;
+            padding: 15px 25px;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .developer-info {
+            text-align: center;
+            background: #0f172a;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 40px auto 0;
+            border: 1px solid #1e293b;
+        }
+
+        .profile-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #3b82f6;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        footer {
+            background: #0f172a;
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid #1e293b;
+            color: #64748b;
+        }
+
+        footer h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>Project Lazarus</h2>
+        <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#live-demo">Live ICU Monitor</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#workflow">Workflow</a></li>
+            <li><a href="#developer">Developer</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <h1>Project Lazarus</h1>
+            <h2>AI-Powered Patient Deterioration Analytics & Predictive System</h2>
+            <p>Giving Doctors Extra Time To Save Lives</p>
+            <a href="#live-demo" class="btn">Launch Live Dashboard</a>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title">Project Overview</h2>
+        <p class="about-text">
+            Project Lazarus is an advanced healthcare Information Technology platform designed for Intensive Care Units (ICUs). 
+            By utilizing Time-Series Deep Learning models (LSTM), the system continuously streams and analyzes patient physiological vitals 
+            to predict critical clinical deterioration—such as Septic Shock or Cardiac Arrest—2 to 4 hours before physical onset.
+        </p>
+    </section>
+
+    <section id="live-demo">
+        <h2 class="section-title">Live ICU Central Monitor (Simulation)</h2>
+        <p style="text-align: center; color: #94a3b8; margin-bottom: 20px;">Real-time asynchronous vitals ingestion and AI trend risk calculation.</p>
+        
+        <div class="icu-container">
+            <div class="patient-row status-stable" id="p1-row">
+                <div>
+                    <h3>Bed 01: Patient Ahmad</h3>
+                    <span style="color: #64748b; font-size: 0.85rem;">Diagnosis: Post-Cardiac Surgery</span>
+                </div>
+                <div class="vitals-display">
+                    <div class="vital-box"><span>HR (bpm)</span><strong id="p1-hr">72</strong></div>
+                    <div class="vital-box"><span>SpO2 (%)</span><strong id="p1-spo2">98</strong></div>
+                    <div class="vital-box"><span>BP (mmHg)</span><strong id="p1-bp">120</strong></div>
+                </div>
+                <div>
+                    <span class="risk-badge badge-stable" id="p1-badge">Stable: 8% Risk</span>
+                </div>
+            </div>
+
+            <div class="patient-row status-warning" id="p2-row">
+                <div>
+                    <h3>Bed 02: Patient Mohamed</h3>
+                    <span style="color: #64748b; font-size: 0.85rem;">Diagnosis: Severe Pneumonia</span>
+                </div>
+                <div class="vitals-display">
+                    <div class="vital-box"><span>HR (bpm)</span><strong id="p2-hr">94</strong></div>
+                    <div class="vital-box"><span>SpO2 (%)</span><strong id="p2-spo2">93</strong></div>
+                    <div class="vital-box"><span>BP (mmHg)</span><strong id="p2-bp">110</strong></div>
+                </div>
+                <div>
+                    <span class="risk-badge badge-warning" id="p2-badge">Warning: 42% Risk</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="icuRiskChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <h2 class="section-title">Main Features</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Real-Time Ingestion</h3>
+                <p>Establishes continuous streaming of core vital signs directly from bedside monitors using asynchronous WebSockets.</p>
+            </div>
+            <div class="card">
+                <h3>AI Risk Prediction</h3>
+                <p>Deploys Deep Learning models to analyze complex temporal vital trends and detect early degradation patterns.</p>
+            </div>
+            <div class="card">
+                <h3>Intelligent Risk Scoring</h3>
+                <p>Calculates a rolling deterioration probability score (0% to 100%) mapped to dynamic, color-coded medical priority scales.</p>
+            </div>
+            <div class="card">
+                <h3>Automated Routing Alerts</h3>
+                <p>Instantly routes high-severity predictions and clinical warnings to assigned ICU physicians and nursing workflows.</p>
+            </div>
+            <div class="card">
+                <h3>Time-Series Databases</h3>
+                <p>Integrates TimescaleDB to efficiently store, compress, and query high-frequency physiological data streams.</p>
+            </div>
+            <div class="card">
+                <h3>Command Dashboard</h3>
+                <p>Provides a responsive, grid-based layout of the ICU floor displaying active vital trends and clinical reports at a glance.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow">
+        <h2 class="section-title">AI Real-Time Workflow</h2>
+        <div class="workflow">
+            <div class="step">1. Continuous Vital Streams</div>
+            <div class="step">2. WebSocket Ingestion</div>
+            <div class="step">3. Time-Series Windowing</div>
+            <div class="step">4. Deep Learning Model Inference</div>
+            <div class="step">5. Dynamic Risk Scoring</div>
+            <div class="step">6. Automated Alert Routing</div>
+            <div class="step">7. Proactive Medical Intervention</div>
+        </div>
+    </section>
+
+    <section id="developer">
+        <h2 class="section-title">Developer Profile</h2>
+        <div class="developer-info">
+            <img src="ibrahim.jpg" alt="Ibrahim Mohamed" class="profile-img" onerror="this.style.display='none';">
+            
+            <h3>Ibrahim Mohamed Ibrahim Mostafa</h3>
+            <p>Information Technology Program</p>
+            <p>Faculty of Technology and Education</p>
+            <p><strong>Delta Technological University</strong></p>
+        </div>
+    </section>
+
+    <footer>
+        <h3>Project Lazarus</h3>
+        <p>Delta Technological University &copy; 2026 | Graduation Project Submission</p>
+    </footer>
+
+    <script>
+        // إعداد الجراف الخاص بالـ Rolling AI Risk Score
+        const ctx = document.getElementById('icuRiskChart').getContext('2d');
+        const icuChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1 Hour Ago', '45 Min Ago', '30 Min Ago', '15 Min Ago', 'Current'],
+                datasets: [
+                    {
+                        label: 'Bed 01 Risk Trend (%)',
+                        data: [5, 6, 8, 7, 8],
+                        borderColor: '#10b981',
+                        backgroundColor: 'transparent',
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Bed 02 Risk Trend (%)',
+                        data: [20, 28, 35, 39, 42],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'transparent',
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: 'white' } } },
+                scales: {
+                    y: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: 'white' } },
+                    x: { grid: { color: '#1e293b' }, ticks: { color: 'white' } }
+                }
+            }
+        });
+
+        // كود الجافا سكريبت لتحديث الأرقام عشوائياً لمحاكاة الاستجابة الحية (Real-time Simulation)
+        setInterval(() => {
+            // تحديث المريض الأول (مستقر)
+            let p1HR = Math.floor(Math.random() * (76 - 70 + 1)) + 70;
+            let p1O2 = Math.floor(Math.random() * (99 - 97 + 1)) + 97;
+            let p1Risk = Math.floor(Math.random() * (12 - 5 + 1)) + 5;
+            document.getElementById('p1-hr').innerText = p1HR;
+            document.getElementById('p1-spo2').innerText = p1O2;
+            document.getElementById('p1-badge').innerText = `Stable: ${p1Risk}% Risk`;
+
+            // تحديث المريض الثاني (غير مستقر - حالة تدهور تصاعدية)
+            let p2HR = Math.floor(Math.random() * (102 - 92 + 1)) + 92;
+            let p2O2 = Math.floor(Math.random() * (94 - 90 + 1)) + 90;
+            let p2Risk = Math.floor(Math.random() * (58 - 42 + 1)) + 42;
+            document.getElementById('p2-hr').innerText = p2HR;
+            document.getElementById('p2-spo2').innerText = p2O2;
+            
+            let p2Badge = document.getElementById('p2-badge');
+            let p2Row = document.getElementById('p2-row');
+            
+            if(p2Risk > 50) {
+                p2Badge.innerText = `CRITICAL: ${p2Risk}% Risk`;
+                p2Badge.className = "risk-badge badge-critical";
+                p2Row.className = "patient-row status-critical";
+            } else {
+                p2Badge.innerText = `Warning: ${p2Risk}% Risk`;
+                p2Badge.className = "risk-badge badge-warning";
+                p2Row.className = "patient-row status-warning";
+            }
+
+            // تحديث الخطوط البيانية لايف
+            icuChart.data.datasets[0].data.shift();
+            icuChart.data.datasets[0].data.push(p1Risk);
+            icuChart.data.datasets[1].data.shift();
+            icuChart.data.datasets[1].data.push(p2Risk);
+            icuChart.update();
+
+        }, 2500);
+    </script>
+</body>
+</html>
